@@ -63,8 +63,29 @@ describe("Game", () => {
     // Pushing right moves the box from (1,2) onto the target at (1,3), winning.
     fireEvent.click(screen.getByRole("button", { name: "→" }));
 
+    // onComplete fires immediately on the win, independent of the overlay's
+    // presentation delay.
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Level Complete!")).toBeInTheDocument();
+    expect(screen.queryByText("Level Complete!")).not.toBeInTheDocument();
+  });
+
+  it("shows the win overlay ~450ms after the winning move, not immediately", async () => {
+    render(
+      <Game
+        level={level}
+        hasNextLevel={false}
+        onComplete={() => {}}
+        onNextLevel={() => {}}
+        onBack={() => {}}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "→" }));
+
+    // Overlay should not be in the DOM right after the winning move.
+    expect(screen.queryByText("Level Complete!")).not.toBeInTheDocument();
+
+    expect(await screen.findByText("Level Complete!")).toBeInTheDocument();
   });
 
   it("lets every enabled HUD and d-pad control be reached via Tab in order", async () => {
@@ -213,7 +234,7 @@ describe("Game", () => {
     await user.keyboard("{ArrowRight}");
 
     expect(onComplete).toHaveBeenCalledTimes(1);
-    expect(screen.getByText("Level Complete!")).toBeInTheDocument();
+    expect(await screen.findByText("Level Complete!")).toBeInTheDocument();
   });
 
   it("moves the player with a WASD key ('a' for left)", async () => {
@@ -266,7 +287,7 @@ describe("Game", () => {
 
     // Win the level via the d-pad.
     fireEvent.click(screen.getByRole("button", { name: "→" }));
-    expect(screen.getByText("Level Complete!")).toBeInTheDocument();
+    expect(await screen.findByText("Level Complete!")).toBeInTheDocument();
 
     const nextLevelButton = screen.getByRole("button", { name: "Next Level →" });
     const menuButtons = screen.getAllByRole("button", { name: /Menu/ });
@@ -297,7 +318,7 @@ describe("Game", () => {
 
     // Win the level via the d-pad.
     fireEvent.click(screen.getByRole("button", { name: "→" }));
-    expect(screen.getByText("Level Complete!")).toBeInTheDocument();
+    expect(await screen.findByText("Level Complete!")).toBeInTheDocument();
 
     const nextLevelButton = screen.getByRole("button", { name: "Next Level →" });
     const menuButtons = screen.getAllByRole("button", { name: /Menu/ });
@@ -334,7 +355,7 @@ describe("Game", () => {
 
     // Win the level via the d-pad.
     fireEvent.click(screen.getByRole("button", { name: "→" }));
-    expect(screen.getByText("Level Complete!")).toBeInTheDocument();
+    expect(await screen.findByText("Level Complete!")).toBeInTheDocument();
 
     await user.keyboard("{Escape}");
 

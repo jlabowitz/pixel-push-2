@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSokoban } from "../hooks/useSokoban";
 import { Tile } from "./Tile";
 
@@ -13,9 +13,16 @@ const KEY_TO_DIRECTION = {
   d: "right",
 };
 
+// How long to hold on the instant box-on-target color change before the win
+// overlay mounts, so that feedback reads as sequential rather than everything
+// happening at once.
+const WIN_OVERLAY_DELAY_MS = 450;
+
 export function Game({ level, hasNextLevel, onComplete, onNextLevel, onBack }) {
   const game = useSokoban(level.grid);
   const overlayRef = useRef(null);
+  const [showOverlay, setShowOverlay] = useState(false);
+  const [overlayVisible, setOverlayVisible] = useState(false);
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -33,13 +40,39 @@ export function Game({ level, hasNextLevel, onComplete, onNextLevel, onBack }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.isWon]);
 
+  // Delay mounting the win overlay so the instant box-on-target feedback has
+  // a moment to register before the scrim/card appear, rather than everything
+  // popping in at once.
+  useEffect(() => {
+    if (!game.isWon) {
+      setShowOverlay(false);
+      return;
+    }
+
+    const timeoutId = setTimeout(() => setShowOverlay(true), WIN_OVERLAY_DELAY_MS);
+    return () => clearTimeout(timeoutId);
+  }, [game.isWon]);
+
+  // Fade the overlay in once it mounts, rather than popping in at full
+  // opacity: flip a class on the next frame after mount so the opacity
+  // change is a CSS transition rather than the initial paint.
+  useEffect(() => {
+    if (!showOverlay) {
+      setOverlayVisible(false);
+      return;
+    }
+
+    const rafId = requestAnimationFrame(() => setOverlayVisible(true));
+    return () => cancelAnimationFrame(rafId);
+  }, [showOverlay]);
+
   // Focus trap for the win overlay: focus the first control on mount, and
   // keep Tab/Shift+Tab cycling only among the overlay's own buttons so
   // background HUD/board/d-pad controls (dimmed behind the scrim) aren't
   // reachable while it's showing. Escape closes the overlay via onBack,
   // matching standard modal keyboard convention.
   useEffect(() => {
-    if (!game.isWon) return;
+    if (!showOverlay) return;
 
     const overlay = overlayRef.current;
     if (!overlay) return;
@@ -79,7 +112,7 @@ export function Game({ level, hasNextLevel, onComplete, onNextLevel, onBack }) {
     document.addEventListener("keydown", handleKeyDown, true);
     return () => document.removeEventListener("keydown", handleKeyDown, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game.isWon]);
+  }, [showOverlay]);
 
   return (
     <div className="game">
@@ -138,8 +171,11 @@ export function Game({ level, hasNextLevel, onComplete, onNextLevel, onBack }) {
         </button>
       </div>
 
-      {game.isWon && (
-        <div className="overlay" ref={overlayRef}>
+      {showOverlay && (
+        <div
+          className={`overlay${overlayVisible ? " overlay-visible" : ""}`}
+          ref={overlayRef}
+        >
           <div className="overlay-card">
             <div className="overlay-title">Level Complete!</div>
             <div className="overlay-subtitle">Moves: {game.moveCount}</div>
