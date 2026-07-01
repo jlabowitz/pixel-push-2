@@ -1,0 +1,263 @@
+:root {
+  --tile-size: 48px;
+  --bg: #1a1a2e;
+  --panel: #22223b;
+  --ink: #f2f2f2;
+  --accent: #ffd166;
+  --wall: #4a4e69;
+  --wall-shadow: #2b2d42;
+  --floor: #2b2d42;
+  --target: #ef476f;
+  --box: #9c6644;
+  --box-shadow: #6b4226;
+  --box-target: #06d6a0;
+  --box-target-shadow: #04946e;
+  --player: #118ab2;
+  --player-shadow: #0a5c78;
+
+  font-family: "Press Start 2P", "Segoe UI", monospace;
+  color: var(--ink);
+  background: var(--bg);
+  image-rendering: pixelated;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+}
+
+#root {
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pixel-button {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 3px solid var(--wall);
+  box-shadow: 3px 3px 0 var(--wall-shadow);
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pixel-button:hover:not(:disabled) {
+  background: #2f2f52;
+}
+
+.pixel-button:active:not(:disabled) {
+  box-shadow: 1px 1px 0 var(--wall-shadow);
+  transform: translate(2px, 2px);
+}
+
+.pixel-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Level Select */
+
+.level-select {
+  text-align: center;
+  padding: 32px 16px;
+}
+
+.title {
+  font-size: 28px;
+  color: var(--accent);
+  text-shadow: 3px 3px 0 var(--wall-shadow);
+  margin: 0 0 16px;
+}
+
+.subtitle {
+  font-size: 12px;
+  line-height: 180%;
+  margin: 0 0 32px;
+  color: #c9c9d6;
+}
+
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.level-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+}
+
+.level-number {
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.level-name {
+  font-size: 10px;
+}
+
+.level-complete {
+  border-color: var(--box-target);
+}
+
+.level-check {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  color: var(--box-target);
+}
+
+/* Game */
+
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  padding: 24px 16px;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.hud-title {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.board {
+  display: grid;
+  border: 4px solid var(--wall);
+  background: var(--wall-shadow);
+}
+
+.tile {
+  width: var(--tile-size);
+  height: var(--tile-size);
+  position: relative;
+}
+
+.tile-wall {
+  background: var(--wall);
+  box-shadow: inset -4px -4px 0 var(--wall-shadow), inset 4px 4px 0 #6b6f9c;
+}
+
+.tile-floor {
+  background: var(--floor);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.2);
+}
+
+.tile-target::after {
+  content: "";
+  position: absolute;
+  inset: 38%;
+  background: var(--target);
+  box-shadow: 0 0 0 2px var(--wall-shadow);
+}
+
+.sprite {
+  position: absolute;
+  inset: 12%;
+}
+
+.sprite-box {
+  background: var(--box);
+  box-shadow: inset -4px -4px 0 var(--box-shadow), inset 4px 4px 0 #c98a56;
+}
+
+.sprite-box-on-target {
+  background: var(--box-target);
+  box-shadow: inset -4px -4px 0 var(--box-target-shadow), inset 4px 4px 0 #4be3b5;
+}
+
+.sprite-player {
+  inset: 15%;
+  background: var(--player);
+  border-radius: 50%;
+  box-shadow: inset -4px -4px 0 var(--player-shadow), inset 4px 4px 0 #4fb8dd;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 48px);
+  grid-template-rows: repeat(2, 48px);
+  gap: 6px;
+}
+
+.dpad-up {
+  grid-column: 2;
+  grid-row: 1;
+}
+.dpad-left {
+  grid-column: 1;
+  grid-row: 2;
+}
+.dpad-down {
+  grid-column: 2;
+  grid-row: 2;
+}
+.dpad-right {
+  grid-column: 3;
+  grid-row: 2;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.overlay-card {
+  background: var(--panel);
+  border: 4px solid var(--accent);
+  box-shadow: 6px 6px 0 var(--wall-shadow);
+  padding: 32px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.overlay-title {
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.overlay-subtitle {
+  font-size: 12px;
+  color: #c9c9d6;
+}
+
+.overlay-actions {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
