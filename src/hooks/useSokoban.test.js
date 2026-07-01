@@ -212,6 +212,24 @@ describe("useSokoban - win detection", () => {
     expect(result.current.boxes.size).toBe(1);
     expect(result.current.isWon).toBe(false);
   });
+
+  it("is not vacuously won on a level with zero targets, and still allows movement", () => {
+    // No '.', '*', or '+' cells at all, so targets is empty. `every()` on an
+    // empty set is vacuously true, which must not be treated as a win -
+    // otherwise move()'s `if (isWon) return;` guard blocks all input forever.
+    const grid = ["#####", "#@  #", "#####"];
+    const { result } = renderHook(() => useSokoban(grid));
+
+    expect(result.current.targets.size).toBe(0);
+    expect(result.current.isWon).toBe(false);
+
+    act(() => {
+      result.current.move("right");
+    });
+
+    expect(result.current.player).toBe("1,2");
+    expect(result.current.moveCount).toBe(1);
+  });
 });
 
 describe("useSokoban - undo", () => {

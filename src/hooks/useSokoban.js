@@ -39,7 +39,9 @@ export function useSokoban(grid) {
   const [moveCount, setMoveCount] = useState(0);
 
   const isWon = useMemo(
-    () => [...parsed.targets].every((t) => state.boxes.has(t)),
+    () =>
+      parsed.targets.size > 0 &&
+      [...parsed.targets].every((t) => state.boxes.has(t)),
     [parsed.targets, state.boxes]
   );
 
