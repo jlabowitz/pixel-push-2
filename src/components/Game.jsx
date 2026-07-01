@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSokoban } from "../hooks/useSokoban";
 import { Tile } from "./Tile";
 
@@ -15,6 +15,7 @@ const KEY_TO_DIRECTION = {
 
 export function Game({ level, hasNextLevel, onComplete, onNextLevel, onBack }) {
   const game = useSokoban(level.grid);
+  const overlayRef = useRef(null);
 
   useEffect(() => {
     function handleKeyDown(e) {
@@ -29,6 +30,54 @@ export function Game({ level, hasNextLevel, onComplete, onNextLevel, onBack }) {
 
   useEffect(() => {
     if (game.isWon) onComplete();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game.isWon]);
+
+  // Focus trap for the win overlay: focus the first control on mount, and
+  // keep Tab/Shift+Tab cycling only among the overlay's own buttons so
+  // background HUD/board/d-pad controls (dimmed behind the scrim) aren't
+  // reachable while it's showing. Escape closes the overlay via onBack,
+  // matching standard modal keyboard convention.
+  useEffect(() => {
+    if (!game.isWon) return;
+
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+
+    const getFocusable = () =>
+      Array.from(overlay.querySelectorAll("button:not(:disabled)"));
+
+    const focusable = getFocusable();
+    focusable[0]?.focus();
+
+    function handleKeyDown(e) {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onBack();
+        return;
+      }
+
+      if (e.key !== "Tab") return;
+      const elements = getFocusable();
+      if (elements.length === 0) return;
+
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      const current = document.activeElement;
+
+      if (e.shiftKey) {
+        if (current === first || !elements.includes(current)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (current === last || !elements.includes(current)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown, true);
+    return () => document.removeEventListener("keydown", handleKeyDown, true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game.isWon]);
 
@@ -90,7 +139,7 @@ export function Game({ level, hasNextLevel, onComplete, onNextLevel, onBack }) {
       </div>
 
       {game.isWon && (
-        <div className="overlay">
+        <div className="overlay" ref={overlayRef}>
           <div className="overlay-card">
             <div className="overlay-title">Level Complete!</div>
             <div className="overlay-subtitle">Moves: {game.moveCount}</div>

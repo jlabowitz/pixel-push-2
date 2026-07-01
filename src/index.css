@@ -68,6 +68,11 @@ body {
   cursor: not-allowed;
 }
 
+.pixel-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
 /* Level Select */
 
 .level-select {
