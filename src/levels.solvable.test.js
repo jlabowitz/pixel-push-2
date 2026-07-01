@@ -390,8 +390,8 @@ describe("deadlock pruning", () => {
 });
 
 describe("levels.js - solvability", () => {
-  it("defines exactly 8 levels", () => {
-    expect(levels.length).toBe(8);
+  it("defines exactly 10 levels", () => {
+    expect(levels.length).toBe(10);
   });
 
   it.each(levels.map((level, index) => ({ index, level })))(

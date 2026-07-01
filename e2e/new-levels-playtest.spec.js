@@ -29,7 +29,7 @@ test.describe("Level select shows the two new levels", () => {
     await expect(page.locator(".level-select")).toBeVisible();
 
     const cards = page.locator(".level-card");
-    await expect(cards).toHaveCount(8);
+    await expect(cards).toHaveCount(10);
     await expect(cards.nth(6)).toContainText("Long Way Round");
     await expect(cards.nth(7)).toContainText("Crossed Paths");
 
