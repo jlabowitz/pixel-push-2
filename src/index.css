@@ -14,6 +14,7 @@
   --box-target-shadow: #04946e;
   --player: #118ab2;
   --player-shadow: #0a5c78;
+  --oneway: #9d4edd;
 
   font-family: "Press Start 2P", "Segoe UI", monospace;
   color: var(--ink);
@@ -183,6 +184,35 @@ body {
   inset: 38%;
   background: var(--target);
   box-shadow: 0 0 0 2px var(--wall-shadow);
+}
+
+/* One-way floor tiles: a chevron pointing in the tile's only passable-entry
+   direction, layered onto .tile-floor the same way .tile-target::after is. */
+.tile-oneway-up::before,
+.tile-oneway-down::before,
+.tile-oneway-left::before,
+.tile-oneway-right::before {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  background: var(--oneway);
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.tile-oneway-up::before {
+  clip-path: polygon(50% 20%, 85% 65%, 50% 50%, 15% 65%);
+}
+
+.tile-oneway-down::before {
+  clip-path: polygon(50% 80%, 15% 35%, 50% 50%, 85% 35%);
+}
+
+.tile-oneway-left::before {
+  clip-path: polygon(20% 50%, 65% 15%, 50% 50%, 65% 85%);
+}
+
+.tile-oneway-right::before {
+  clip-path: polygon(80% 50%, 35% 85%, 50% 50%, 35% 15%);
 }
 
 .sprite {

@@ -150,6 +150,7 @@ export function Game({ level, hasNextLevel, onComplete, onNextLevel, onBack }) {
                 isBox={isBox}
                 isBoxOnTarget={isBox && isTarget}
                 isPlayer={game.player === key}
+                oneWayDirection={game.oneWays.get(key)}
               />
             );
           })

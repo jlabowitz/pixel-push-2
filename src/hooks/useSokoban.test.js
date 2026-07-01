@@ -303,6 +303,116 @@ describe("useSokoban - undo", () => {
   });
 });
 
+describe("useSokoban - one-way floor tiles", () => {
+  it("parses one-way tile symbols ('^', 'v', '<', '>') as ordinary floor, not walls", () => {
+    const grid = ["#####", "#@^v#", "#<> #", "#####"];
+    const { result } = renderHook(() => useSokoban(grid));
+
+    expect(result.current.walls.has("1,2")).toBe(false);
+    expect(result.current.walls.has("1,3")).toBe(false);
+    expect(result.current.walls.has("2,1")).toBe(false);
+    expect(result.current.walls.has("2,2")).toBe(false);
+  });
+
+  it("blocks the player from entering a one-way tile from a mismatched direction", () => {
+    // '^' only passable moving up. Player is above it, so moving down onto
+    // it (i.e. entering from above, moving downward) must be blocked.
+    const grid = ["#####", "#@  #", "#^  #", "#   #", "#####"];
+    const { result } = renderHook(() => useSokoban(grid));
+
+    act(() => {
+      result.current.move("down");
+    });
+
+    expect(result.current.player).toBe("1,1");
+    expect(result.current.moveCount).toBe(0);
+    expect(result.current.canUndo).toBe(false);
+  });
+
+  it("allows the player onto a one-way tile when moving in the matching direction", () => {
+    // '^' passable when moving up. Player below it, moving up onto it.
+    const grid = ["#####", "#   #", "#^  #", "#@  #", "#####"];
+    const { result } = renderHook(() => useSokoban(grid));
+
+    act(() => {
+      result.current.move("up");
+    });
+
+    expect(result.current.player).toBe("2,1");
+    expect(result.current.moveCount).toBe(1);
+  });
+
+  it("allows the player to leave a one-way tile in any direction once standing on it", () => {
+    // Player starts standing on a '^' tile (passable moving up). The entry
+    // restriction only applies when entering, not while already there /
+    // leaving - so moving down (away from the tile) must be allowed even
+    // though '^' only permits *entry* while moving up.
+    const grid = ["#####", "#   #", "#^  #", "#   #", "#####"];
+    const gridWithPlayerOnTile = grid.map((row, r) =>
+      r === 2 ? row.replace("^", "@") : row
+    );
+    const { result } = renderHook(() => useSokoban(gridWithPlayerOnTile));
+
+    expect(result.current.player).toBe("2,1");
+
+    act(() => {
+      result.current.move("down");
+    });
+
+    expect(result.current.player).toBe("3,1");
+    expect(result.current.moveCount).toBe(1);
+  });
+
+  it("blocks pushing a box onto a one-way tile from the wrong direction", () => {
+    // '>' only passable moving right. Box sits left of it; pushing the box
+    // rightward moves the box onto the '>' tile while moving right - matches.
+    // To test a mismatch, use '<' (passable moving left) with player pushing
+    // the box to the right (entering from the left moving right - mismatch).
+    const grid = ["#######", "#@$<  #", "#######"];
+    const { result } = renderHook(() => useSokoban(grid));
+
+    act(() => {
+      result.current.move("right"); // pushes box from 1,2 toward 1,3 ('<' tile)
+    });
+
+    expect(result.current.player).toBe("1,1");
+    expect(result.current.boxes.has("1,2")).toBe(true);
+    expect(result.current.boxes.has("1,3")).toBe(false);
+    expect(result.current.moveCount).toBe(0);
+  });
+
+  it("allows pushing a box onto a one-way tile when the push direction matches", () => {
+    const grid = ["#######", "#@$>  #", "#######"];
+    const { result } = renderHook(() => useSokoban(grid));
+
+    act(() => {
+      result.current.move("right"); // pushes box from 1,2 to 1,3 ('>' tile), moving right - matches
+    });
+
+    expect(result.current.player).toBe("1,2");
+    expect(result.current.boxes.has("1,3")).toBe(true);
+    expect(result.current.moveCount).toBe(1);
+  });
+
+  it("undoes a move through a one-way tile as a plain inverse, unaffected by the restriction", () => {
+    const grid = ["#####", "#   #", "#^  #", "#@  #", "#####"];
+    const { result } = renderHook(() => useSokoban(grid));
+
+    act(() => {
+      result.current.move("up"); // onto the '^' tile, matching direction
+    });
+    expect(result.current.player).toBe("2,1");
+    expect(result.current.moveCount).toBe(1);
+
+    act(() => {
+      result.current.undo();
+    });
+    expect(result.current.player).toBe("3,1");
+    expect(result.current.moveCount).toBe(0);
+    expect(result.current.canUndo).toBe(false);
+  });
+});
+
 describe("useSokoban - restart", () => {
   it("resets player position, boxes, move count, and history to initial state", () => {
     const { result } = setupSimple();

@@ -1,6 +1,9 @@
 // Sokoban level notation:
 // '#' wall, ' ' floor, '.' target, '$' box, '*' box on target,
 // '@' player, '+' player on target
+// '^' '<' '>' 'v' one-way floor tile, passable only when moving
+// up/left/right/down respectively (entering only - leaving is unrestricted).
+// v1 restriction: a one-way tile is never a target and never a box start.
 export const levels = [
   {
     name: "Warm-Up",
@@ -67,6 +70,34 @@ export const levels = [
       "#         #",
       "#    @    #",
       "#         #",
+      "###########",
+    ],
+  },
+  {
+    name: "Long Way Round",
+    grid: [
+      "###########",
+      "#         #",
+      "#  $      #",
+      "#  ####   #",
+      "#      #  #",
+      "#  @   #. #",
+      "#      #  #",
+      "#         #",
+      "###########",
+    ],
+  },
+  {
+    name: "Crossed Paths",
+    grid: [
+      "###########",
+      "#         #",
+      "# $     $ #",
+      "# #     # #",
+      "#  .   .  #",
+      "#    $    #",
+      "#    .    #",
+      "#    @    #",
       "###########",
     ],
   },

@@ -7,10 +7,20 @@ const DIRECTIONS = {
   right: [0, 1],
 };
 
+// One-way floor tiles: passable only when entering while moving in the
+// tile's allowed direction. '^' up, 'v' down, '<' left, '>' right.
+const ONE_WAY_DIRECTION = {
+  "^": "up",
+  v: "down",
+  "<": "left",
+  ">": "right",
+};
+
 function parseLevel(grid) {
   const walls = new Set();
   const targets = new Set();
   const boxes = new Set();
+  const oneWays = new Map();
   let player = null;
   let rows = grid.length;
   let cols = Math.max(...grid.map((row) => row.length));
@@ -22,10 +32,19 @@ function parseLevel(grid) {
       if (ch === "." || ch === "*" || ch === "+") targets.add(key);
       if (ch === "$" || ch === "*") boxes.add(key);
       if (ch === "@" || ch === "+") player = key;
+      if (ONE_WAY_DIRECTION[ch]) oneWays.set(key, ONE_WAY_DIRECTION[ch]);
     });
   });
 
-  return { walls, targets, boxes, player, rows, cols };
+  return { walls, targets, boxes, player, rows, cols, oneWays };
+}
+
+// A destination tile blocks entry only if it's a one-way tile whose allowed
+// direction doesn't match the direction of travel; ordinary floor (and a
+// matching one-way tile) is passable.
+function isBlockedByOneWay(oneWays, destination, direction) {
+  const allowed = oneWays.get(destination);
+  return allowed !== undefined && allowed !== direction;
 }
 
 function snapshot(state) {
@@ -52,11 +71,13 @@ export function useSokoban(grid) {
     const nextPlayer = `${pr + dr},${pc + dc}`;
 
     if (parsed.walls.has(nextPlayer)) return;
+    if (isBlockedByOneWay(parsed.oneWays, nextPlayer, direction)) return;
 
     let nextBoxes = state.boxes;
     if (state.boxes.has(nextPlayer)) {
       const nextBoxPos = `${pr + 2 * dr},${pc + 2 * dc}`;
       if (parsed.walls.has(nextBoxPos) || state.boxes.has(nextBoxPos)) return;
+      if (isBlockedByOneWay(parsed.oneWays, nextBoxPos, direction)) return;
       nextBoxes = new Set(state.boxes);
       nextBoxes.delete(nextPlayer);
       nextBoxes.add(nextBoxPos);
@@ -86,6 +107,7 @@ export function useSokoban(grid) {
     cols: parsed.cols,
     walls: parsed.walls,
     targets: parsed.targets,
+    oneWays: parsed.oneWays,
     boxes: state.boxes,
     player: state.player,
     moveCount,
